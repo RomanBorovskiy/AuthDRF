@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "django.contrib.staticfiles",
     'rest_framework',
     'apps.auth'
 ]
@@ -39,7 +40,20 @@ MIDDLEWARE = []
 
 ROOT_URLCONF = 'config.urls'
 
-TEMPLATES = []
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+            ],
+        },
+    },
+]
+
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
@@ -79,3 +93,9 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+REST_FRAMEWORK = {
+    # какой класс использовать для неаутентифицированных пользователей
+    'UNAUTHENTICATED_USER': None,  # Важно: это предотвратит попытки DRF использовать Django User
+    'UNAUTHENTICATED_TOKEN': None,  # И для token
+}
