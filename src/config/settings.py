@@ -95,6 +95,9 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'apps.auth.authentication.JwtAuthentication',
+    ],
     # какой класс использовать для неаутентифицированных пользователей
     'UNAUTHENTICATED_USER': None,  # Важно: это предотвратит попытки DRF использовать Django User
     'UNAUTHENTICATED_TOKEN': None,  # И для token
