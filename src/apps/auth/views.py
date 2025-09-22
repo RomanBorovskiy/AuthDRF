@@ -3,6 +3,7 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .jwt_service import JWTService
 from .serializers import UserLoginSerializer, UserRegisterSerializer
 from .auth_service import AuthService
 
@@ -27,7 +28,7 @@ class LoginView(APIView):
 
         try:
             # Аутентификация пользователя
-            result = AuthService.authenticate_user(
+            user = AuthService.authenticate_user(
                 email=serializer.validated_data['email'],
                 password=serializer.validated_data['password'])
 
@@ -36,6 +37,17 @@ class LoginView(APIView):
                 {"error": "Неверные данные", "details": str(e)},
                 status=status.HTTP_401_UNAUTHORIZED
             )
+
+        tokens = JWTService.create_tokens_for_user(user)
+
+        result = {
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email
+            },
+            "tokens": tokens
+        }
 
         return Response(result, status=status.HTTP_200_OK)
 
