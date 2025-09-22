@@ -84,3 +84,13 @@ class UserRegisterView(APIView):
             },
             status=status.HTTP_201_CREATED
         )
+
+
+class LogoutView(APIView):
+    def post(self, request):
+        return Response(status=status.HTTP_200_OK)
+
+
+class RefreshView(APIView):
+    def post(self, request):
+        return Response(status=status.HTTP_200_OK)
