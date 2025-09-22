@@ -13,9 +13,9 @@ class UserManager(models.Manager):
         password_hash = self.hash_password(password)
 
         user = self.model(
-            login=login,
-            email=self.normalize_email(email),
-            password_hash=password_hash,
+            username=login,
+            email=email.strip().lower(),
+            password=password_hash,
             **extra_fields
         )
 

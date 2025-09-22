@@ -20,4 +20,4 @@ class User(models.Model):
         return f'{self.id}:{self.username}:{self.email}'
 
     def check_password(self, password):
-        return self.objects.verify_password(password, self.password)
+        return User.objects.verify_password(password, self.password)
