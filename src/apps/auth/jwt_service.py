@@ -18,7 +18,7 @@ class JWTService:
     REFRESH_TOKEN_LIFETIME = datetime.timedelta(days=7)
 
     @classmethod
-    def create_access_token(cls, user):
+    def create_access_token(cls, user, session_id):
         """Создание access token"""
         payload = {
             'token_type': 'access',
@@ -26,27 +26,27 @@ class JWTService:
             'username': user.username,
             'exp': datetime.datetime.utcnow() + cls.ACCESS_TOKEN_LIFETIME,
             'iat': datetime.datetime.utcnow(),
+            'jti': str(session_id),
         }
         return jwt.encode(payload, cls.SECRET_KEY, algorithm=cls.ALGORITHM)
 
     @classmethod
-    def create_refresh_token(cls, user):
+    def create_refresh_token(cls, user, session_id):
         """Создание refresh token"""
         payload = {
             'token_type': 'refresh',
             'user_id': str(user.id),
             'exp': datetime.datetime.utcnow() + cls.REFRESH_TOKEN_LIFETIME,
             'iat': datetime.datetime.utcnow(),
+            'jti': str(session_id),
         }
         return jwt.encode(payload, cls.SECRET_KEY, algorithm=cls.ALGORITHM)
 
     @classmethod
-    def create_tokens_for_user(cls, user):
+    def create_tokens_for_user(cls, user, session_id):
         """Создание пары access и refresh токенов"""
-        return {
-            'access': cls.create_access_token(user),
-            'refresh': cls.create_refresh_token(user),
-        }
+        return (cls.create_access_token(user, session_id),
+                cls.create_refresh_token(user, session_id))
 
     @classmethod
     def verify_token(cls, token):

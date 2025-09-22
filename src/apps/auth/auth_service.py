@@ -1,6 +1,6 @@
 from rest_framework.exceptions import AuthenticationFailed
 
-from .models import User
+from .models import User, Session
 
 
 class AuthService:
@@ -41,3 +41,22 @@ class AuthService:
         user = User.objects.create_user(username, email, password)
         return user
 
+    @classmethod
+    def add_session(cls, user, info) -> Session:
+        return Session.objects.create(user=user, info=info)
+
+    @classmethod
+    def is_valid_session(cls, user, session_id) -> bool:
+        return Session.objects.filter(user=user, id=session_id).exists()
+
+    @classmethod
+    def invalidate_session(cls, user, session_id) -> bool:
+        session = Session.objects.filter(user=user, id=session_id).first()
+        if not session:
+            return False
+        session.delete()
+        return True
+
+    @classmethod
+    def update_session(cls, session_id):
+        Session.objects.filter(id=session_id).save(fields=['updated_at'])
