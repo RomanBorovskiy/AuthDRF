@@ -32,3 +32,16 @@ class UserRegisterSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     password = serializers.CharField(required=True)
 
+
+class RefreshSerializer(serializers.Serializer):
+    """
+    Сериализатор для выхода
+    """
+    refresh_token = serializers.CharField()
+
+
+class LogoutSerializer(serializers.Serializer):
+    """
+    Сериализатор для выхода
+    """
+    refresh_token = serializers.CharField()
