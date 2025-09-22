@@ -5,19 +5,18 @@ from .jwt_service import JWTService
 
 
 class JwtAuthentication(BaseAuthentication):
-
     def authenticate(self, request):
-        auth_header = request.headers.get('Authorization')
+        auth_header = request.headers.get("Authorization")
         if not auth_header:
             # Если токена нет, возвращаем None - запрос будет анонимным
             return None
 
         try:
             token_type, token = auth_header.split()
-            if token_type.lower() != 'bearer':
+            if token_type.lower() != "bearer":
                 raise AuthenticationFailed('Invalid token type. Use "Bearer".')
         except ValueError:
-            raise AuthenticationFailed('Invalid authorization header format.')
+            raise AuthenticationFailed("Invalid authorization header format.")
 
         user = JWTService.get_user_from_token(token)
         return user, token

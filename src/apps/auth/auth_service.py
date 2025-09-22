@@ -36,7 +36,7 @@ class AuthService:
     @classmethod
     def create_user(cls, username, email, password) -> User:
         if User.objects.filter(email=email).exists():
-            raise AuthenticationFailed('Пользователь с таким email уже существует')
+            raise AuthenticationFailed("Пользователь с таким email уже существует")
 
         user = User.objects.create_user(username, email, password)
         return user
@@ -59,4 +59,4 @@ class AuthService:
 
     @classmethod
     def update_session(cls, session_id):
-        Session.objects.filter(id=session_id).save(fields=['updated_at'])
+        Session.objects.filter(id=session_id).save(fields=["updated_at"])
