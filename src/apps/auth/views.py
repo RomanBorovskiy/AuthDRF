@@ -60,3 +60,27 @@ class UserRegisterView(APIView):
                 {"error": "Неверные данные", "details": serializer.errors},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+        try:
+            user = AuthService.create_user(
+                username=serializer.validated_data['username'],
+                email=serializer.validated_data['email'],
+                password=serializer.validated_data['password']
+            )
+
+        except AuthenticationFailed as e:
+            return Response(
+                {"error": "Неверные данные", "details": str(e)},
+                status=status.HTTP_409_CONFLICT
+            )
+
+        return Response(
+            {
+                "user": {
+                    "id": user.id,
+                    "username": user.username,
+                    "email": user.email
+                }
+            },
+            status=status.HTTP_201_CREATED
+        )
