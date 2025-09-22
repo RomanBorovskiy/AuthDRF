@@ -18,3 +18,6 @@ class User(models.Model):
 
     def __str__(self):
         return f'{self.id}:{self.username}:{self.email}'
+
+    def check_password(self, password):
+        return self.objects.verify_password(password, self.password)

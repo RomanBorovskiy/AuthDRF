@@ -1,5 +1,10 @@
+from rest_framework import status
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from .serializers import UserLoginSerializer, UserRegisterSerializer
+from .auth_service import AuthService
 
 
 class DummyView(APIView):
@@ -8,3 +13,38 @@ class DummyView(APIView):
 
     def post(self, request):
         return Response(status=200)
+
+
+class LoginView(APIView):
+    def post(self, request):
+        # Валидация входных данных
+        serializer = UserLoginSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(
+                {"error": "Неверные данные", "details": serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            # Аутентификация пользователя
+            result = AuthService.authenticate_user(
+                email=serializer.validated_data['email'],
+                password=serializer.validated_data['password'])
+
+        except AuthenticationFailed as e:
+            return Response(
+                {"error": "Неверные данные", "details": str(e)},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        return Response(result, status=status.HTTP_200_OK)
+
+
+class UserRegisterView(APIView):
+    def post(self, request):
+        serializer = UserRegisterSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(
+                {"error": "Неверные данные", "details": serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST
+            )
