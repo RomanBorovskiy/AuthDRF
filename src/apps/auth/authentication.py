@@ -20,10 +20,14 @@ class JwtAuthentication(BaseAuthentication):
 
         try:
             user = JWTService.get_user_from_token(token)
-            return user, token
 
         except ValueError as e:
-            raise AuthenticationFailed("Auth failed: " + str(e))
+            raise AuthenticationFailed("Ошибка авторизации: " + str(e))
+
+        if not user.is_active:
+            raise AuthenticationFailed("Пользователь не активен.")
+
+        return user, token
 
     def authenticate_header(self, request):
         """Возвращает строку для заголовка WWW-Authenticate."""
