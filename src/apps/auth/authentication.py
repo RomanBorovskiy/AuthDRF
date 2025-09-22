@@ -18,8 +18,12 @@ class JwtAuthentication(BaseAuthentication):
         except ValueError:
             raise AuthenticationFailed("Invalid authorization header format.")
 
-        user = JWTService.get_user_from_token(token)
-        return user, token
+        try:
+            user = JWTService.get_user_from_token(token)
+            return user, token
+
+        except ValueError as e:
+            raise AuthenticationFailed("Auth failed: " + str(e))
 
     def authenticate_header(self, request):
         """Возвращает строку для заголовка WWW-Authenticate."""
