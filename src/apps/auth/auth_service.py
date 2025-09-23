@@ -1,11 +1,14 @@
+import uuid
+
 from rest_framework.exceptions import AuthenticationFailed
 
+from .jwt_service import JWTService
 from .models import User, Session
 
 
 class AuthService:
     @classmethod
-    def authenticate_user(cls, email=None, password=None) -> (User, dict):
+    def authenticate_user(cls, email: str, password: str) -> User:
         # Валидация входных параметров
         if not password:
             raise AuthenticationFailed("Пароль обязателен")
@@ -19,7 +22,7 @@ class AuthService:
         return user
 
     @classmethod
-    def _find_and_authenticate_user(cls, email, password) -> User:
+    def _find_and_authenticate_user(cls, email: str, password: str) -> User:
         user = User.objects.filter(email=email).first()
 
         if not user:
@@ -34,7 +37,7 @@ class AuthService:
         return user
 
     @classmethod
-    def create_user(cls, username, email, password) -> User:
+    def register_user(cls, username: str, email: str, password: str) -> User:
         if User.objects.filter(email=email).exists():
             raise AuthenticationFailed("Пользователь с таким email уже существует")
 
@@ -44,21 +47,61 @@ class AuthService:
         return user
 
     @classmethod
-    def add_session(cls, user, info) -> Session:
-        return Session.objects.create(user=user, info=info)
+    def add_session(cls, user_id: uuid.UUID, info: dict) -> Session:
+        return Session.objects.create(user_id=user_id, info=info)
 
     @classmethod
-    def is_valid_session(cls, user, session_id) -> bool:
-        return Session.objects.filter(user=user, id=session_id).exists()
+    def valid_session(cls, user_id: uuid.UUID, session_id: uuid.UUID) -> Session:
+        return Session.objects.filter(user_id=user_id, id=session_id).first()
 
     @classmethod
-    def invalidate_session(cls, user, session_id) -> bool:
-        session = Session.objects.filter(user=user, id=session_id).first()
+    def invalidate_session(cls, user_id: uuid.UUID, session_id: uuid.UUID) -> bool:
+        session = Session.objects.filter(user_id=user_id, id=session_id).first()
         if not session:
             return False
         session.delete()
         return True
 
     @classmethod
-    def update_session(cls, session_id):
-        Session.objects.filter(id=session_id).save(fields=["updated_at"])
+    def update_session(cls, session_id: uuid.UUID):
+        return Session.update_timestamp_by_id(session_id)
+
+    @classmethod
+    def do_login(cls, email: str, password: str, session_info: dict) -> (User, Session, str, str):
+        user = cls.authenticate_user(email, password)
+        session = cls.add_session(user.id, info=session_info)
+        timestamp = session.updated_at
+        access, refresh = JWTService.create_tokens(user, session)
+        return user, session, access, refresh
+
+    @classmethod
+    def do_logout(cls, user_id: uuid.UUID, session_id: uuid.UUID):
+        if not cls.is_valid_session(user_id, session_id):
+            raise AuthenticationFailed("Сессия не существует")
+
+        cls.invalidate_session(user_id, session_id)
+
+    @classmethod
+    def do_refresh_session(cls, old_payload: dict) -> (str, str):
+        user_id, session_id = old_payload["user_id"], old_payload["jti"]
+        session = Session.objects.filter(user_id=user_id, id=session_id).first()
+
+        if not session:
+            raise AuthenticationFailed("Сессия не существует")
+
+        if not JWTService.validate_refresh_payload(old_payload, session):
+            raise AuthenticationFailed("Неверный refresh токен")
+
+        user = User.objects.filter(id=user_id).first()
+
+        if not user:
+            raise AuthenticationFailed("Пользователь не найден")
+
+        if not user.is_active:
+            raise AuthenticationFailed("Учетная запись неактивна")
+
+        session.update_timestamp()
+
+        access, refresh = JWTService.create_tokens(user, session)
+
+        return access, refresh

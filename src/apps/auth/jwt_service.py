@@ -3,7 +3,7 @@ import datetime
 import jwt
 from django.conf import settings
 
-from .models import User
+from .models import User, Session
 
 
 class JWTService:
@@ -18,37 +18,38 @@ class JWTService:
     REFRESH_TOKEN_LIFETIME = datetime.timedelta(days=7)
 
     @classmethod
-    def create_access_token(cls, user, session_id):
+    def create_access_token(cls, user: User, session: Session):
         """Создание access token"""
+        now = datetime.datetime.now()
         payload = {
             "token_type": "access",
             "user_id": str(user.id),
-            "username": user.username,
-            "exp": datetime.datetime.utcnow() + cls.ACCESS_TOKEN_LIFETIME,
-            "iat": datetime.datetime.utcnow(),
-            "jti": str(session_id),
+            "exp": now + cls.ACCESS_TOKEN_LIFETIME,
+            "iat": now,
+            "jti": str(session.id),
         }
         return jwt.encode(payload, cls.SECRET_KEY, algorithm=cls.ALGORITHM)
 
     @classmethod
-    def create_refresh_token(cls, user, session_id):
+    def create_refresh_token(cls, user: User, session: Session):
         """Создание refresh token"""
         payload = {
             "token_type": "refresh",
             "user_id": str(user.id),
-            "exp": datetime.datetime.utcnow() + cls.REFRESH_TOKEN_LIFETIME,
-            "iat": datetime.datetime.utcnow(),
-            "jti": str(session_id),
+            "exp": session.updated_at + cls.REFRESH_TOKEN_LIFETIME,
+            "iat": session.updated_at,
+            "jti": str(session.id),
         }
         return jwt.encode(payload, cls.SECRET_KEY, algorithm=cls.ALGORITHM)
 
     @classmethod
-    def create_tokens_for_user(cls, user, session_id):
+    def create_tokens(cls, user: User, session: Session):
         """Создание пары access и refresh токенов"""
-        return (cls.create_access_token(user, session_id), cls.create_refresh_token(user, session_id))
+        return (cls.create_access_token(user, session),
+                cls.create_refresh_token(user, session))
 
     @classmethod
-    def verify_token(cls, token):
+    def extract_payload(cls, token):
         """Верификация токена и получение payload"""
         try:
             payload = jwt.decode(token, cls.SECRET_KEY, algorithms=[cls.ALGORITHM])
@@ -59,10 +60,8 @@ class JWTService:
             raise ValueError("Invalid token")
 
     @classmethod
-    def get_user_from_token(cls, token):
+    def get_user_from_payload(cls, payload):
         """Получение пользователя из токена"""
-        payload = cls.verify_token(token)
-
         if payload.get("token_type") != "access":
             raise ValueError("Not an access token")
 
@@ -71,3 +70,13 @@ class JWTService:
             return User.objects.get(id=user_id)
         except User.DoesNotExist:
             raise ValueError("User not found")
+
+    @classmethod
+    def validate_refresh_payload(cls, payload, session: Session):
+        """
+        Верификация refresh токена, сравниваем с данными сессии
+        Сравниваем id сессии и дату обновления сессии
+        """
+        return (payload["token_type"] == "refresh"
+                and payload["jti"] == str(session.id)
+                and payload["iat"] == int(session.updated_at.timestamp()))

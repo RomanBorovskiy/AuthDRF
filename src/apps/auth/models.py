@@ -1,6 +1,8 @@
 import uuid
+from datetime import datetime
 
 from django.db import models
+from django.utils import timezone
 
 from .utils import hash_password, verify_password
 
@@ -30,6 +32,14 @@ class Session(models.Model):
     info = models.JSONField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def update_timestamp(self):
+        """
+        Обновляет метку времени сессии
+        """
+        timestamp = timezone.now()
+        self.updated_at = timestamp
+        self.save(update_fields=["updated_at"])
 
 
 class Role(models.Model):
