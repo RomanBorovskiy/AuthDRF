@@ -2,7 +2,7 @@ import uuid
 
 from django.db import models
 
-from .managers import UserManager
+from .utils import hash_password, verify_password
 
 
 class User(models.Model):
@@ -14,13 +14,14 @@ class User(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    objects = UserManager()
-
     def __str__(self):
         return f"{self.id}:{self.username}:{self.email}"
 
     def check_password(self, password):
-        return User.objects.verify_password(password, self.password)
+        return verify_password(password, self.password)
+
+    def set_password(self, password):
+        self.password = hash_password(password)
 
 
 class Session(models.Model):

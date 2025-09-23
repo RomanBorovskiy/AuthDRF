@@ -38,7 +38,9 @@ class AuthService:
         if User.objects.filter(email=email).exists():
             raise AuthenticationFailed("Пользователь с таким email уже существует")
 
-        user = User.objects.create_user(username, email, password)
+        user = User(username=username, email=email.strip().lower())
+        user.set_password(password)
+        user.save()
         return user
 
     @classmethod
