@@ -7,7 +7,7 @@ class IsAuthenticated(permissions.BasePermission):
     """
 
     def has_permission(self, request, view):
-        return request.user
+        return request.user and request.user.is_active
 
 
 class HasRolePermission(permissions.BasePermission):
