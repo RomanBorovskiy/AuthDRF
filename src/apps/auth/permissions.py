@@ -24,3 +24,12 @@ class HasRolePermission(permissions.BasePermission):
 
         user_roles = request.user.roles.values_list('name', flat=True)
         return any(role in self.allowed_roles for role in user_roles)
+
+
+class IsAdmin(HasRolePermission):
+    """
+    Разрешение для администраторов
+    """
+
+    def __init__(self):
+        super().__init__(allowed_roles=['admin'])
