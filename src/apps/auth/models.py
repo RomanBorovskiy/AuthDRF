@@ -9,7 +9,7 @@ from .utils import hash_password, verify_password
 
 class User(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    email = models.EmailField(unique=True, blank=True, null=True)
+    email = models.EmailField(unique=True, max_length=100)
     username = models.CharField(max_length=100)
     password = models.CharField(max_length=100)
     roles = models.ManyToManyField("Role", related_name="users")
