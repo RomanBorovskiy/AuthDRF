@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.auth.auth_service import AuthService
 from apps.auth.models import User, Role, Session
 
 
@@ -66,16 +67,25 @@ class SessionSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    sessions = SessionSerializer(many=True, read_only=True)
-    roles = RolesSerializer(many=True)
+    sessions = SessionSerializer(many=True, read_only=True, required=False)
+    roles = RolesSerializer(many=True, required=False)
+    password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'is_active', 'created_at', 'sessions', 'roles']
-        read_only_fields = ['id', 'created_at', 'sessions', 'roles', 'is_active']
+        fields = ['id', 'username', 'email', 'password', 'is_active', 'created_at', 'sessions', 'roles']
+        read_only_fields = ['id', 'created_at', 'sessions', 'roles']
 
-        def create(self, validated_data):
-            user = super().create(validated_data)
-            user.set_password(validated_data["password"])
-            user.save()
-            return user
+    def create(self, validated_data):
+        user = AuthService.register_user(**validated_data)
+        return user
+
+    def update(self, instance, validated_data):
+        # Меняем пароль на хэш
+        if 'password' in validated_data:
+            instance.set_password(validated_data['password'])
+            validated_data['password'] = instance.password
+
+        return super().update(instance, validated_data)
+
+
