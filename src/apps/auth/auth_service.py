@@ -47,6 +47,14 @@ class AuthService:
         return user
 
     @classmethod
+    def delete_user(cls, user_id: uuid.UUID) -> bool:
+        record_updated = User.objects.filter(id=user_id).update(is_active=False)
+        Session.objects.filter(user_id=user_id).delete()
+        return record_updated > 0
+
+
+
+    @classmethod
     def add_session(cls, user_id: uuid.UUID, info: dict) -> Session:
         return Session.objects.create(user_id=user_id, info=info)
 
