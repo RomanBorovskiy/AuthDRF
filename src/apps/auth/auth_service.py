@@ -63,10 +63,6 @@ class AuthService:
         return True
 
     @classmethod
-    def update_session(cls, session_id: uuid.UUID):
-        return Session.update_timestamp_by_id(session_id)
-
-    @classmethod
     def do_login(cls, email: str, password: str, session_info: dict) -> (User, Session, str, str):
         user = cls.authenticate_user(email, password)
         session = cls.add_session(user.id, info=session_info)
@@ -75,11 +71,16 @@ class AuthService:
         return user, session, access, refresh
 
     @classmethod
-    def do_logout(cls, user_id: uuid.UUID, session_id: uuid.UUID):
-        if not cls.is_valid_session(user_id, session_id):
+    def do_logout(cls, payload: dict):
+        user_id, session_id = payload["user_id"], payload["jti"]
+        session = Session.objects.filter(user_id=user_id, id=session_id).first()
+        if not session:
             raise AuthenticationFailed("Сессия не существует")
 
-        cls.invalidate_session(user_id, session_id)
+        if not JWTService.validate_refresh_payload(payload, session):
+            raise AuthenticationFailed("Неверный refresh токен")
+
+        session.delete()
 
     @classmethod
     def do_refresh_session(cls, old_payload: dict) -> (str, str):

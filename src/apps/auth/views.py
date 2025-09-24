@@ -79,8 +79,7 @@ class LogoutView(APIView):
 
         try:
             token = JWTService.extract_payload(refresh_token)
-            user_id, session_id = token["user_id"], token["jti"]
-            AuthService.do_logout(user_id, session_id)
+            AuthService.do_logout(token)
 
         except (ValueError, AuthenticationFailed) as e:
             return Response({"error": "Неверные данные", "details": str(e)}, status=status.HTTP_401_UNAUTHORIZED)
