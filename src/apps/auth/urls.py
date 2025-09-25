@@ -2,10 +2,12 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 from .user_view import UserViewSet
-from .views import DummyView, LoginView, UserRegisterView, LogoutView, RefreshView
+from .roles_view import RoleViewSet
+from .views import LoginView, UserRegisterView, LogoutView, RefreshView
 
 router = DefaultRouter()
 router.register('users', UserViewSet, basename='user')
+router.register('roles', RoleViewSet, basename='role')
 
 urlpatterns = [
     path("register/", UserRegisterView.as_view(), name="auth-register"),

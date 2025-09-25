@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.auth.auth_service import AuthService
@@ -55,9 +56,21 @@ class LogoutSerializer(serializers.Serializer):
 
 
 class RolesSerializer(serializers.ModelSerializer):
+    """
+    Сериализатор для ролей
+    """
+    is_system = serializers.BooleanField(required=False, default=False)
+
     class Meta:
         model = Role
-        fields = ['id', 'name']
+        fields = ['id', 'name', 'is_system', 'created_at', 'updated_at']
+        read_only_fields = ['id']
+
+    def validate_name(self, value):
+        """Валидация названия роли"""
+        if len(value.strip()) < 2:
+            raise serializers.ValidationError("Название роли должно содержать минимум 2 символа")
+        return value.strip()
 
 
 class SessionSerializer(serializers.ModelSerializer):
@@ -87,5 +100,3 @@ class UserSerializer(serializers.ModelSerializer):
             validated_data['password'] = instance.password
 
         return super().update(instance, validated_data)
-
-
