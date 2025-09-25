@@ -56,8 +56,7 @@ class ResourcePermission(permissions.BasePermission):
 
         # Если action не передан, пытаемся определить из view.action
         actions = self.actions or self._get_action_from_view(view)
-        user_actions = request.user.get_permissions(self.resource_name)
-        roles = request.user.roles.values_list('name', flat=True)
+
         for action in actions.split(','):
             if request.user.is_allow(self.resource_name, action):
                 return True
@@ -65,16 +64,17 @@ class ResourcePermission(permissions.BasePermission):
         return False
 
     def has_object_permission(self, request, view, obj):
-        return True
         # Сначала проверяем владение объектом
         is_owner = self._check_ownership(request, obj)
+        if is_owner:
+            return True
+
         for action in self.actions.split(','):
+            if action.endswith('_own'):
+                continue
+
             if request.user.is_allow(self.resource_name, action):
-                if action.endswith('_own'):
-                    if is_owner:
-                        return True
-                else:
-                    return True
+                return True
 
         return False
 
