@@ -26,7 +26,7 @@ class HasRolePermission(permissions.BasePermission):
         return any(role in self.allowed_roles for role in user_roles)
 
 
-class IsAdmin(HasRolePermission):
+class IsAdminUser(HasRolePermission):
     """
     Разрешение для администраторов
     """

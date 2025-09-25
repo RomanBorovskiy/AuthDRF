@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from apps.auth.auth_service import AuthService
 from apps.auth.models import User, Role
 from apps.auth.serializers import UserSerializer, SessionSerializer, RolesSerializer
-from apps.auth.permissions import IsAuthenticated, IsAdmin
+from apps.auth.permissions import IsAuthenticated, IsAdminUser
 
 
 class UserViewSet(viewsets.ModelViewSet):
@@ -37,7 +37,7 @@ class UserViewSet(viewsets.ModelViewSet):
         return super().get_object()
 
     # Кастомный эндпоинт: auth/users/<id>/roles/
-    @action(detail=True, methods=['get', 'post'], permission_classes=[IsAdmin])
+    @action(detail=True, methods=['get', 'post'], permission_classes=[IsAdminUser])
     def roles(self, request, pk=None):
         """
         Управление ролями для конкретного пользователя.
@@ -65,7 +65,7 @@ class UserViewSet(viewsets.ModelViewSet):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=['delete'],
-            url_path='roles/(?P<role_id>[^/.]+)', permission_classes=[IsAdmin])
+            url_path='roles/(?P<role_id>[^/.]+)', permission_classes=[IsAdminUser])
     def remove_role(self, request, pk=None, role_id=None):
         """DELETE /users/{user_id}/roles/{role_id}/"""
         user = self.get_object()
