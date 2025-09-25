@@ -1,9 +1,9 @@
 from unittest.mock import patch
-
 import jwt
 from rest_framework import status
 from rest_framework.test import APITestCase
 from django.urls import reverse
+
 from apps.auth.models import Session, User
 from apps.auth.services.auth_service import AuthService
 
@@ -11,18 +11,11 @@ from apps.auth.services.auth_service import AuthService
 class AuthEndpointsTestCase(APITestCase):
     def setUp(self):
         """Настройка тестовых данных"""
-        self.user_data = {
-            "username": "testuser",
-            "email": "test@example.com",
-            "password": "securepassword123"
-        }
+        self.user_data = {"username": "testuser", "email": "test@example.com", "password": "securepassword123"}
 
         self.user = AuthService.register_user(**self.user_data)
 
-        self.login_data = {
-            "email": "test@example.com",
-            "password": "securepassword123"
-        }
+        self.login_data = {"email": "test@example.com", "password": "securepassword123"}
 
         # URL endpoints
         self.register_url = reverse("auth-register")
@@ -34,17 +27,13 @@ class AuthEndpointsTestCase(APITestCase):
 
     def test_user_registration_success(self):
         """Тест успешной регистрации пользователя"""
-        new_user_data = {
-            "username": "testuser2",
-            "email": "test2@example.com",
-            "password": "securepassword123"
-        }
+        new_user_data = {"username": "testuser2", "email": "test2@example.com", "password": "securepassword123"}
         response = self.client.post(self.register_url, new_user_data)
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertIn("user", response.data)
-        self.assertIn("id", response.data['user'])
-        self.assertIn("username", response.data['user'])
+        self.assertIn("id", response.data["user"])
+        self.assertIn("username", response.data["user"])
         self.assertTrue(User.objects.filter(email="test2@example.com").exists())
 
     def test_user_registration_duplicate_email(self):
@@ -75,20 +64,16 @@ class AuthEndpointsTestCase(APITestCase):
         self.assertIn("user", response.data)
         self.assertIn("tokens", response.data)
 
-        self.assertEqual(response.data["user"],
-                         {"id": self.user.id,
-                          "username": self.user.username,
-                          "email": self.user.email})
+        self.assertEqual(
+            response.data["user"], {"id": self.user.id, "username": self.user.username, "email": self.user.email}
+        )
 
         self.assertIn("access", response.data["tokens"])
         self.assertIn("refresh", response.data["tokens"])
 
     def test_login_invalid_credentials(self):
         """Тест входа с неверными учетными данными"""
-        invalid_data = {
-            "email": "test@example.com",
-            "password": "wrongpassword"
-        }
+        invalid_data = {"email": "test@example.com", "password": "wrongpassword"}
 
         response = self.client.post(self.login_url, invalid_data)
 
@@ -97,10 +82,7 @@ class AuthEndpointsTestCase(APITestCase):
 
     def test_login_nonexistent_user(self):
         """Тест входа несуществующего пользователя"""
-        nonexistent_data = {
-            "email": "nonexistent@example.com",
-            "password": "password123"
-        }
+        nonexistent_data = {"email": "nonexistent@example.com", "password": "password123"}
 
         response = self.client.post(self.login_url, nonexistent_data)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -129,7 +111,7 @@ class AuthEndpointsTestCase(APITestCase):
 
     def test_token_refresh_expired_token(self):
         """Тест обновления с просроченным refresh token"""
-        with patch('apps.auth.jwt_service.jwt.decode') as mock_decode:
+        with patch("apps.auth.services.jwt_service.jwt.decode") as mock_decode:
             mock_decode.side_effect = jwt.ExpiredSignatureError()
 
             refresh_data = {"refresh_token": "expired.token"}
@@ -155,7 +137,6 @@ class AuthEndpointsTestCase(APITestCase):
         logout_data = {"refresh_token": refresh_token}
         response = self.client.post(self.logout_url, logout_data)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-
 
     def test_logout_invalid_token(self):
         """Тест выхода с невалидным токеном"""
