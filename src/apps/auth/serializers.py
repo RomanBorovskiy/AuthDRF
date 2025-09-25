@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.auth.auth_service import AuthService
+from apps.auth.services.auth_service import AuthService
 from apps.auth.models import User, Role, Session
 
 

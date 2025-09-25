@@ -2,7 +2,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from apps.auth.auth_service import AuthService
+from apps.auth.services.auth_service import AuthService
 from apps.auth.models import User, Role
 from apps.auth.serializers import UserSerializer, SessionSerializer, RolesSerializer
 from apps.auth.permissions import IsAuthenticated, IsAdminUser

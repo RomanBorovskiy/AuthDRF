@@ -2,8 +2,8 @@ import uuid
 
 from rest_framework.exceptions import AuthenticationFailed
 
-from .jwt_service import JWTService
-from .models import User, Session
+from apps.auth.services.jwt_service import JWTService
+from apps.auth.models import User, Session
 
 
 class AuthService:
@@ -51,8 +51,6 @@ class AuthService:
         record_updated = User.objects.filter(id=user_id).update(is_active=False)
         Session.objects.filter(user_id=user_id).delete()
         return record_updated > 0
-
-
 
     @classmethod
     def add_session(cls, user_id: uuid.UUID, info: dict) -> Session:

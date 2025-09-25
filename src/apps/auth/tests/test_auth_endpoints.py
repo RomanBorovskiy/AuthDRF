@@ -5,7 +5,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 from django.urls import reverse
 from apps.auth.models import Session, User
-from apps.auth.auth_service import AuthService
+from apps.auth.services.auth_service import AuthService
 
 
 class AuthEndpointsTestCase(APITestCase):

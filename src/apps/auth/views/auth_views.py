@@ -3,9 +3,9 @@ from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.auth.jwt_service import JWTService
+from apps.auth.services.jwt_service import JWTService
 from apps.auth.serializers import UserLoginSerializer, UserRegisterSerializer, RefreshSerializer, LogoutSerializer
-from apps.auth.auth_service import AuthService
+from apps.auth.services.auth_service import AuthService
 
 
 class DummyView(APIView):

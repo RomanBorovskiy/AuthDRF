@@ -3,7 +3,7 @@ import datetime
 import jwt
 from django.conf import settings
 
-from .models import User, Session
+from apps.auth.models import User, Session
 
 
 class JWTService:
@@ -45,8 +45,7 @@ class JWTService:
     @classmethod
     def create_tokens(cls, user: User, session: Session):
         """Создание пары access и refresh токенов"""
-        return (cls.create_access_token(user, session),
-                cls.create_refresh_token(user, session))
+        return (cls.create_access_token(user, session), cls.create_refresh_token(user, session))
 
     @classmethod
     def extract_payload(cls, token):
@@ -77,6 +76,8 @@ class JWTService:
         Верификация refresh токена, сравниваем с данными сессии
         Сравниваем id сессии и дату обновления сессии
         """
-        return (payload["token_type"] == "refresh"
-                and payload["jti"] == str(session.id)
-                and payload["iat"] == int(session.updated_at.timestamp()))
+        return (
+            payload["token_type"] == "refresh"
+            and payload["jti"] == str(session.id)
+            and payload["iat"] == int(session.updated_at.timestamp())
+        )
