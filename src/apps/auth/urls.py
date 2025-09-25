@@ -1,9 +1,9 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
-from .user_view import UserViewSet
-from .roles_view import RoleViewSet
-from .views import LoginView, UserRegisterView, LogoutView, RefreshView
+from apps.auth.views.user_view import UserViewSet
+from apps.auth.views.role_view import RoleViewSet
+from apps.auth.views.auth_views import LoginView, UserRegisterView, LogoutView, RefreshView
 
 router = DefaultRouter()
 router.register('users', UserViewSet, basename='user')
