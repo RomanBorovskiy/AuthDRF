@@ -1,5 +1,4 @@
 import uuid
-from datetime import datetime
 
 from django.db import models
 from django.utils import timezone
@@ -14,6 +13,7 @@ class User(models.Model):
     password = models.CharField(max_length=100)
     roles = models.ManyToManyField("Role", related_name="users")
     is_active = models.BooleanField(default=True)
+    is_superuser = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -24,6 +24,20 @@ class User(models.Model):
 
     def set_password(self, password):
         self.password = hash_password(password)
+
+    def is_allow(self, resource_name, action):
+        if self.is_superuser:
+            return True
+
+        return self.roles.filter(
+            permissions__resource=resource_name.strip().lower(),
+            permissions__action=action.strip().lower()
+        ).exists()
+
+    def get_permissions(self, resource_name):
+        return self.roles.filter(
+            permissions__resource=resource_name.strip().lower()
+        ).values_list('permissions__action', flat=True)
 
 
 class Session(models.Model):
@@ -48,3 +62,24 @@ class Role(models.Model):
     is_system = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class Actions(models.TextChoices):
+    CREATE = 'create'
+    READ = 'read'
+    UPDATE = 'update'
+    DELETE = 'delete'
+    READ_OWN = 'read_own'
+    UPDATE_OWN = 'update_own'
+    DELETE_OWN = 'delete_own'
+
+
+class Permission(models.Model):
+    role = models.ForeignKey(Role, on_delete=models.CASCADE, related_name="permissions")
+    action = models.CharField(max_length=100, choices=Actions.choices)
+    resource = models.CharField(max_length=100)
+
+    class Meta:
+        unique_together = ('role', 'action', 'resource')
+
+
