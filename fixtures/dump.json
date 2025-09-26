@@ -1,0 +1,248 @@
+[
+{
+  "model": "auth.user",
+  "pk": "bc64c608-6358-40d5-bdd1-1f06bafcabcc",
+  "fields": {
+    "email": "root@mail.ru",
+    "username": "root",
+    "password": "$2b$12$zYV912DRDCq9TUMBCuzuf.DtJHdbysSQf1tw3xWraqJIdUlU/lR8C",
+    "is_active": true,
+    "is_superuser": true,
+    "created_at": "2025-09-26T10:45:24.679Z",
+    "roles": []
+  }
+},
+{
+  "model": "auth.user",
+  "pk": "da1d6430-5324-4d5b-883d-89eef4c05b9f",
+  "fields": {
+    "email": "user@mail.ru",
+    "username": "user",
+    "password": "$2b$12$xaeG7/HY7RmV2JmxkcsEEOXxVLCh6HtJ1TAK7/vzGSnRexNWr06Um",
+    "is_active": true,
+    "is_superuser": false,
+    "created_at": "2025-09-26T10:46:03.594Z",
+    "roles": [
+      3
+    ]
+  }
+},
+{
+  "model": "auth.user",
+  "pk": "e732257a-6243-4c45-b311-c06870dc2a43",
+  "fields": {
+    "email": "admin@mail.ru",
+    "username": "admin",
+    "password": "$2b$12$oi9VGSPw0dNFVGZsCulzJeK4dUwZLGdb3nQmwVc/7hgL1XJpSpU1q",
+    "is_active": true,
+    "is_superuser": false,
+    "created_at": "2025-09-26T10:45:46.778Z",
+    "roles": [
+      1,
+      2
+    ]
+  }
+},
+{
+  "model": "auth.role",
+  "pk": 1,
+  "fields": {
+    "name": "admin",
+    "is_system": true,
+    "created_at": "2025-09-26T14:45:51.663Z",
+    "updated_at": "2025-09-26T14:45:51.663Z"
+  }
+},
+{
+  "model": "auth.role",
+  "pk": 2,
+  "fields": {
+    "name": "manager",
+    "is_system": false,
+    "created_at": "2025-09-26T14:45:59.683Z",
+    "updated_at": "2025-09-26T14:45:59.683Z"
+  }
+},
+{
+  "model": "auth.role",
+  "pk": 3,
+  "fields": {
+    "name": "operator",
+    "is_system": false,
+    "created_at": "2025-09-26T14:46:15.693Z",
+    "updated_at": "2025-09-26T14:46:15.693Z"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 1,
+  "fields": {
+    "role": 3,
+    "action": "read_own",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 2,
+  "fields": {
+    "role": 3,
+    "action": "create",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 3,
+  "fields": {
+    "role": 3,
+    "action": "delete_own",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 4,
+  "fields": {
+    "role": 2,
+    "action": "read",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 5,
+  "fields": {
+    "role": 2,
+    "action": "create",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 6,
+  "fields": {
+    "role": 2,
+    "action": "delete_own",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 7,
+  "fields": {
+    "role": 2,
+    "action": "update",
+    "resource": "orders"
+  }
+},
+{
+  "model": "auth.permission",
+  "pk": 8,
+  "fields": {
+    "role": 3,
+    "action": "update_own",
+    "resource": "orders"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 1,
+  "fields": {
+    "owner": "bc64c608-6358-40d5-bdd1-1f06bafcabcc",
+    "data": "order1",
+    "created_at": "2025-09-26T10:50:19.333Z",
+    "updated_at": "2025-09-26T10:50:19.333Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 2,
+  "fields": {
+    "owner": "bc64c608-6358-40d5-bdd1-1f06bafcabcc",
+    "data": "order2",
+    "created_at": "2025-09-26T10:50:24.558Z",
+    "updated_at": "2025-09-26T10:50:24.558Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 3,
+  "fields": {
+    "owner": "bc64c608-6358-40d5-bdd1-1f06bafcabcc",
+    "data": "order3",
+    "created_at": "2025-09-26T10:50:28.121Z",
+    "updated_at": "2025-09-26T10:50:28.121Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 4,
+  "fields": {
+    "owner": "bc64c608-6358-40d5-bdd1-1f06bafcabcc",
+    "data": "order4",
+    "created_at": "2025-09-26T10:50:31.746Z",
+    "updated_at": "2025-09-26T10:50:31.746Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 5,
+  "fields": {
+    "owner": "da1d6430-5324-4d5b-883d-89eef4c05b9f",
+    "data": "user_order_1",
+    "created_at": "2025-09-26T14:55:48.329Z",
+    "updated_at": "2025-09-26T14:55:48.329Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 6,
+  "fields": {
+    "owner": "da1d6430-5324-4d5b-883d-89eef4c05b9f",
+    "data": "user_order_2",
+    "created_at": "2025-09-26T14:55:52.958Z",
+    "updated_at": "2025-09-26T14:55:52.958Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 7,
+  "fields": {
+    "owner": "da1d6430-5324-4d5b-883d-89eef4c05b9f",
+    "data": "user_order_3",
+    "created_at": "2025-09-26T14:55:56.720Z",
+    "updated_at": "2025-09-26T14:55:56.720Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 8,
+  "fields": {
+    "owner": "e732257a-6243-4c45-b311-c06870dc2a43",
+    "data": "admin_order_1",
+    "created_at": "2025-09-26T14:57:11.406Z",
+    "updated_at": "2025-09-26T14:57:11.406Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 9,
+  "fields": {
+    "owner": "e732257a-6243-4c45-b311-c06870dc2a43",
+    "data": "admin_order_2",
+    "created_at": "2025-09-26T14:57:15.429Z",
+    "updated_at": "2025-09-26T14:57:15.429Z"
+  }
+},
+{
+  "model": "orders.orders",
+  "pk": 10,
+  "fields": {
+    "owner": "e732257a-6243-4c45-b311-c06870dc2a43",
+    "data": "admin_order_3",
+    "created_at": "2025-09-26T14:57:18.740Z",
+    "updated_at": "2025-09-26T14:57:18.740Z"
+  }
+}
+]
