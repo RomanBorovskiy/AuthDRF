@@ -60,12 +60,13 @@ class RolesSerializer(serializers.ModelSerializer):
     """
     Сериализатор для ролей
     """
+
     is_system = serializers.BooleanField(required=False, default=False)
 
     class Meta:
         model = Role
-        fields = ['id', 'name', 'is_system', 'created_at', 'updated_at']
-        read_only_fields = ['id']
+        fields = ["id", "name", "is_system", "created_at", "updated_at"]
+        read_only_fields = ["id"]
 
     def validate_name(self, value):
         """Валидация названия роли"""
@@ -77,7 +78,7 @@ class RolesSerializer(serializers.ModelSerializer):
 class SessionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Session
-        fields = ['id', 'info', 'created_at', 'updated_at']
+        fields = ["id", "info", "created_at", "updated_at"]
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -87,8 +88,8 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'password', 'is_active', 'created_at', 'sessions', 'roles']
-        read_only_fields = ['id', 'created_at', 'sessions', 'roles']
+        fields = ["id", "username", "email", "password", "is_active", "created_at", "sessions", "roles"]
+        read_only_fields = ["id", "created_at", "sessions", "roles"]
 
     def create(self, validated_data):
         user = AuthService.register_user(**validated_data)
@@ -96,17 +97,15 @@ class UserSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         # Меняем пароль на хэш
-        if 'password' in validated_data:
-            instance.set_password(validated_data['password'])
-            validated_data['password'] = instance.password
+        if "password" in validated_data:
+            instance.set_password(validated_data["password"])
+            validated_data["password"] = instance.password
 
         return super().update(instance, validated_data)
 
 
 class RolePermissionSerializer(serializers.Serializer):
-    permissions = serializers.DictField(
-        child=serializers.ListField(child=serializers.CharField()),
-        required=False)
+    permissions = serializers.DictField(child=serializers.ListField(child=serializers.CharField()), required=False)
 
     def to_internal_value(self, data):
         # Преобразуем входные данные в формат для сериализации
@@ -117,14 +116,14 @@ class RolePermissionSerializer(serializers.Serializer):
     def get_permissions(role: Role):
         permissions_dict = defaultdict(list)
 
-        for perm in role.permissions.all().order_by('resource', 'action'):
+        for perm in role.permissions.all().order_by("resource", "action"):
             permissions_dict[perm.resource].append(perm.action)
 
         return dict(permissions_dict)
 
     def create(self, validated_data):
-        role = self.context['role']
-        permission_map = validated_data['permissions']
+        role = self.context["role"]
+        permission_map = validated_data["permissions"]
 
         for resource, actions in permission_map.items():
             for action in actions:
@@ -137,16 +136,12 @@ class RolePermissionSerializer(serializers.Serializer):
         return self.get_permissions(role)
 
     def delete(self, validated_data):
-        role = self.context['role']
-        permission_map = validated_data['permissions']
+        role = self.context["role"]
+        permission_map = validated_data["permissions"]
 
         for resource, actions in permission_map.items():
             # Находим все разрешения для объекта
-            permissions = Permission.objects.filter(
-                role=role,
-                resource=resource,
-                action__in=actions
-            )
+            permissions = Permission.objects.filter(role=role, resource=resource, action__in=actions)
             # Удаляем связи
             permissions.delete()
 

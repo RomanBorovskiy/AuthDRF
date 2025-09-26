@@ -72,7 +72,6 @@ class AuthService:
     def do_login(cls, email: str, password: str, session_info: dict) -> (User, Session, str, str):
         user = cls.authenticate_user(email, password)
         session = cls.add_session(user.id, info=session_info)
-        timestamp = session.updated_at
         access, refresh = JWTService.create_tokens(user, session)
         return user, session, access, refresh
 

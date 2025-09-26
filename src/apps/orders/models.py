@@ -5,6 +5,7 @@ from apps.auth.models import User
 
 # Create your models here.
 
+
 class Orders(models.Model):
     id = models.IntegerField(primary_key=True, editable=False)
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="orders")

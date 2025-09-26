@@ -8,25 +8,25 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # Инициализируем environ
 env = environ.Env()
 # Читаем .env файл
-environ.Env.read_env(env_file=BASE_DIR / '.env')
+environ.Env.read_env(env_file=BASE_DIR / ".env")
 
 # Используем переменные
-SECRET_KEY = env('SECRET_KEY')
-DEBUG = env('DEBUG', default=False)  # Прямое преобразование к bool
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+SECRET_KEY = env("SECRET_KEY")
+DEBUG = env("DEBUG", default=False)  # Прямое преобразование к bool
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 
 # Application definition
 
 INSTALLED_APPS = [
     "django.contrib.staticfiles",
-    'rest_framework',
-    'apps.auth',
-    'apps.orders',
+    "rest_framework",
+    "apps.auth",
+    "apps.orders",
 ]
 
 MIDDLEWARE = []
 
-ROOT_URLCONF = 'config.urls'
+ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [
     {
@@ -43,16 +43,16 @@ TEMPLATES = [
 ]
 
 
-WSGI_APPLICATION = 'config.wsgi.application'
+WSGI_APPLICATION = "config.wsgi.application"
 
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
     }
 }
 
@@ -63,9 +63,9 @@ DATABASES = {
 # Internationalization
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = "UTC"
 
 USE_I18N = True
 
@@ -75,18 +75,18 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "static/"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
-    'DEFAULT_AUTHENTICATION_CLASSES': [
-        'apps.auth.services.authentication.JwtAuthentication',
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "apps.auth.services.authentication.JwtAuthentication",
     ],
     # какой класс использовать для неаутентифицированных пользователей
-    'UNAUTHENTICATED_USER': None,  # Важно: это предотвратит попытки DRF использовать Django User
-    'UNAUTHENTICATED_TOKEN': None,  # И для token
+    "UNAUTHENTICATED_USER": None,  # Важно: это предотвратит попытки DRF использовать Django User
+    "UNAUTHENTICATED_TOKEN": None,  # И для token
 }

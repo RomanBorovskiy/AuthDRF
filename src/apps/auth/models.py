@@ -30,14 +30,13 @@ class User(models.Model):
             return True
 
         return self.roles.filter(
-            permissions__resource=resource_name.strip().lower(),
-            permissions__action=action.strip().lower()
+            permissions__resource=resource_name.strip().lower(), permissions__action=action.strip().lower()
         ).exists()
 
     def get_permissions(self, resource_name):
-        return self.roles.filter(
-            permissions__resource=resource_name.strip().lower()
-        ).values_list('permissions__action', flat=True)
+        return self.roles.filter(permissions__resource=resource_name.strip().lower()).values_list(
+            "permissions__action", flat=True
+        )
 
 
 class Session(models.Model):
@@ -65,13 +64,13 @@ class Role(models.Model):
 
 
 class Actions(models.TextChoices):
-    CREATE = 'create'
-    READ = 'read'
-    UPDATE = 'update'
-    DELETE = 'delete'
-    READ_OWN = 'read_own'
-    UPDATE_OWN = 'update_own'
-    DELETE_OWN = 'delete_own'
+    CREATE = "create"
+    READ = "read"
+    UPDATE = "update"
+    DELETE = "delete"
+    READ_OWN = "read_own"
+    UPDATE_OWN = "update_own"
+    DELETE_OWN = "delete_own"
 
 
 class Permission(models.Model):
@@ -80,6 +79,4 @@ class Permission(models.Model):
     resource = models.CharField(max_length=100)
 
     class Meta:
-        unique_together = ('role', 'action', 'resource')
-
-
+        unique_together = ("role", "action", "resource")
