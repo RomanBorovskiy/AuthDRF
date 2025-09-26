@@ -4,7 +4,7 @@ from apps.orders.models import Orders
 
 
 class OrdersSerializer(serializers.ModelSerializer):
-    owner = serializers.UUIDField(required=False, source="owner.id")
+    owner = serializers.UUIDField(required=False, source="owner.id", read_only=True)
 
     class Meta:
         model = Orders
