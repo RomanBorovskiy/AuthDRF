@@ -19,7 +19,8 @@ class HasRolePermission(permissions.BasePermission):
     def has_permission(self, request, view):
         if not request.user:
             return False
-
+        if request.user.is_superuser:
+            return True
         user_roles = request.user.roles.values_list("name", flat=True)
         return any(role in self.allowed_roles for role in user_roles)
 
