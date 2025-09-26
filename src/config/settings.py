@@ -14,7 +14,6 @@ environ.Env.read_env(env_file=BASE_DIR / '.env')
 SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG', default=False)  # Прямое преобразование к bool
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
-print(ALLOWED_HOSTS)
 
 # Application definition
 
