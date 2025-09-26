@@ -10,6 +10,7 @@ class OrderViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.is_allow(resource_name="orders", ownership_field="owner")]
     serializer_class = OrdersSerializer
 
-    def list(self, request, *args, **kwargs):
-        print("its list", self.queryset.values())
-        return super().list(request, *args, **kwargs)
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
+
+
