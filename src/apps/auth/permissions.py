@@ -48,7 +48,7 @@ class ResourcePermission(permissions.BasePermission):
     def has_permission(self, request, view):
         if not request.user:
             return False
-
+        print('has_permission', request, view.action)
         # Если action не передан, пытаемся определить из view.action
         actions = self.actions or self._get_action_from_view(view)
 
@@ -60,11 +60,14 @@ class ResourcePermission(permissions.BasePermission):
 
     def has_object_permission(self, request, view, obj):
         # Сначала проверяем владение объектом
+
         is_owner = self._check_ownership(request, obj)
         if is_owner:
             return True
 
-        for action in self.actions:
+        actions = self.actions or self._get_action_from_view(view)
+
+        for action in actions:
             if action.endswith("_own"):
                 continue
 
@@ -86,7 +89,13 @@ class ResourcePermission(permissions.BasePermission):
             "partial_update": "update,update_own",
             "destroy": "delete,delete_own",
         }
-        return action_map.get(view.action, view.action).split(",")
+
+        action = action_map.get(view.action, view.action)
+
+        if isinstance(action, str):
+            return action.split(",")
+
+        return []
 
     def _check_ownership(self, request, obj):
         if not self.ownership_field:
