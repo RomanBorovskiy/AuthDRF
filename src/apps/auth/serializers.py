@@ -1,7 +1,9 @@
+from collections import defaultdict
+
 from rest_framework import serializers
 
 from apps.auth.services.auth_service import AuthService
-from apps.auth.models import User, Role, Session
+from apps.auth.models import User, Role, Session, Permission
 
 
 class UserLoginSerializer(serializers.Serializer):
@@ -99,3 +101,58 @@ class UserSerializer(serializers.ModelSerializer):
             validated_data['password'] = instance.password
 
         return super().update(instance, validated_data)
+
+
+class RolePermissionSerializer(serializers.Serializer):
+    permissions = serializers.DictField(
+        child=serializers.ListField(child=serializers.CharField()),
+        required=False)
+
+    def to_internal_value(self, data):
+        # Преобразуем входные данные в формат для сериализации
+        data = {"permissions": data}
+        return super().to_internal_value(data)
+
+    @staticmethod
+    def get_permissions(role: Role):
+        permissions_dict = defaultdict(list)
+
+        for perm in role.permissions.all().order_by('resource', 'action'):
+            permissions_dict[perm.resource].append(perm.action)
+
+        return dict(permissions_dict)
+
+    def create(self, validated_data):
+        role = self.context['role']
+        permission_map = validated_data['permissions']
+
+        for resource, actions in permission_map.items():
+            for action in actions:
+                # Находим или создаем разрешение
+                permission, _ = Permission.objects.get_or_create(
+                    role=role,
+                    resource=resource,
+                    action=action,
+                )
+        return self.get_permissions(role)
+
+    def delete(self, validated_data):
+        role = self.context['role']
+        permission_map = validated_data['permissions']
+
+        for resource, actions in permission_map.items():
+            # Находим все разрешения для объекта
+            permissions = Permission.objects.filter(
+                role=role,
+                resource=resource,
+                action__in=actions
+            )
+            # Удаляем связи
+            permissions.delete()
+
+        return self.get_permissions(role)
+
+    def to_representation(self, instance):
+        if isinstance(instance, dict):
+            return instance
+        return self.get_permissions(instance)
