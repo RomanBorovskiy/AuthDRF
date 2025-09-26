@@ -37,6 +37,22 @@ class UserViewSet(viewsets.ModelViewSet):
         # Стандартная логика для /users/{pk}/
         return super().get_object()
 
+    def get_permissions(self):
+        """
+        Динамическое назначение прав в зависимости от эндпоинта
+        """
+        lookup_url_kwarg = self.lookup_url_kwarg or self.lookup_field
+        pk = self.kwargs.get(lookup_url_kwarg)
+
+        if pk == "me":
+            # Для /users/me/ - достаточно быть аутентифицированным
+            permission_classes = [IsAuthenticated]
+        else:
+            # Для /users/{pk}/ - нужно быть администратором
+            permission_classes = [IsAdminUser]
+
+        return [permission() for permission in permission_classes]
+
     # Кастомный эндпоинт: auth/users/<id>/roles/
     @action(detail=True, methods=["get", "post"], permission_classes=[IsAdminUser])
     def roles(self, request, pk=None):
