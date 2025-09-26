@@ -48,7 +48,7 @@ class ResourcePermission(permissions.BasePermission):
     def has_permission(self, request, view):
         if not request.user:
             return False
-        print('has_permission', request, view.action)
+
         # Если action не передан, пытаемся определить из view.action
         actions = self.actions or self._get_action_from_view(view)
 
