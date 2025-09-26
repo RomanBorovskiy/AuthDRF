@@ -14,9 +14,7 @@ class HasRolePermission(permissions.BasePermission):
     """
     Разрешение на основе ролей пользователя
     """
-
-    def __init__(self, allowed_roles):
-        self.allowed_roles = allowed_roles
+    allowed_roles: list[str] = []
 
     def has_permission(self, request, view):
         if not request.user:
@@ -30,9 +28,7 @@ class IsAdminUser(HasRolePermission):
     """
     Разрешение для администраторов
     """
-
-    def __init__(self):
-        super().__init__(allowed_roles=["admin"])
+    allowed_roles = ["admin"]
 
 
 class ResourcePermission(permissions.BasePermission):
@@ -41,14 +37,12 @@ class ResourcePermission(permissions.BasePermission):
     на входе:
 
     - resource_name - имя ресурса, доступ к которому проверяется
-    - actions - список действий, которые должны быть разрешены - (любое из них, через запятую)
+    - actions - строка со списком действий, которые должны быть разрешены - (любое из них, через запятую)
     - ownership_field - имя поля в модели, которое содержит владельца объекта, если None - не проверяется
     """
-
-    def __init__(self, resource_name, actions=None, ownership_field="owner"):
-        self.resource_name = resource_name
-        self.actions = actions
-        self.ownership_field = ownership_field
+    resource_name = ""
+    actions = []
+    ownership_field = "owner"
 
     def has_permission(self, request, view):
         if not request.user:
@@ -57,7 +51,7 @@ class ResourcePermission(permissions.BasePermission):
         # Если action не передан, пытаемся определить из view.action
         actions = self.actions or self._get_action_from_view(view)
 
-        for action in actions.split(","):
+        for action in actions:
             if request.user.is_allow(self.resource_name, action):
                 return True
 
@@ -69,7 +63,7 @@ class ResourcePermission(permissions.BasePermission):
         if is_owner:
             return True
 
-        for action in self.actions.split(","):
+        for action in self.actions:
             if action.endswith("_own"):
                 continue
 
@@ -85,13 +79,13 @@ class ResourcePermission(permissions.BasePermission):
         """
         action_map = {
             "list": "read",
-            "retrieve": "read, read_own",
+            "retrieve": "read,read_own",
             "create": "create",
-            "update": "update, update_own",
-            "partial_update": "update, update_own",
-            "destroy": "delete, delete_own",
+            "update": "update,update_own",
+            "partial_update": "update,update_own",
+            "destroy": "delete,delete_own",
         }
-        return action_map.get(view.action, view.action)
+        return action_map.get(view.action, view.action).split(",")
 
     def _check_ownership(self, request, obj):
         if not self.ownership_field:
@@ -99,16 +93,13 @@ class ResourcePermission(permissions.BasePermission):
         return getattr(obj, self.ownership_field, None) == request.user
 
 
-def is_allow(resource_name, action="", ownership_field=""):
-    """
-    Замыкание для создания разрешения на основе параметров
-    :param resource_name:
-    :param action:
-    :param ownership_field:
-    :return:
-    """
+def is_allow(resource, actions_list=None, ownership_field_name=""):
+    if not actions_list:
+        actions_list = []
 
-    def inner():
-        return ResourcePermission(resource_name, action, ownership_field)
+    class AllowPermission(ResourcePermission):
+        resource_name = resource
+        actions = actions_list
+        ownership_field = ownership_field_name
 
-    return inner
+    return AllowPermission

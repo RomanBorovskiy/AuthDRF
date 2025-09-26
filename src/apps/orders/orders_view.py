@@ -7,7 +7,7 @@ from apps.orders.serializers import OrdersSerializer
 
 class OrderViewSet(viewsets.ModelViewSet):
     queryset = Orders.objects.all()
-    permission_classes = [permissions.is_allow(resource_name="orders", ownership_field="owner")]
+    permission_classes = [permissions.is_allow(resource="orders", ownership_field_name="owner")]
     serializer_class = OrdersSerializer
 
     def perform_create(self, serializer):
