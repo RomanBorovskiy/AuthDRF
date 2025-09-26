@@ -285,3 +285,23 @@ is_allow(resource, actions, ownership_field). ModelViewSet по умолчани
 ```http
 Authorization: Bearer {access_token}
 ```
+***
+
+**Демо бизнес-приложение**  
+**GET** `/api/v1/orders/`  
+**Получить список всех заказов**
+
+**POST** `/api/v1/orders/`    
+**Создать заказ**  
+
+Параметры запроса (Body - JSON):
+```json
+{"data":"order_data"}
+```
+
+
+
+
+
+
+
