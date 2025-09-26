@@ -14,8 +14,9 @@ class JWTService:
     ALGORITHM = "HS256"
 
     # Время жизни токенов
-    ACCESS_TOKEN_LIFETIME = datetime.timedelta(minutes=15)
-    REFRESH_TOKEN_LIFETIME = datetime.timedelta(days=7)
+
+    ACCESS_TOKEN_LIFETIME = settings.ACCESS_TOKEN_LIFETIME
+    REFRESH_TOKEN_LIFETIME = settings.REFRESH_TOKEN_LIFETIME
 
     @classmethod
     def create_access_token(cls, user: User, session: Session):

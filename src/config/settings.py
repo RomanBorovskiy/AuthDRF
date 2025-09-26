@@ -1,3 +1,5 @@
+import datetime
+
 import environ
 from pathlib import Path
 
@@ -14,6 +16,8 @@ environ.Env.read_env(env_file=BASE_DIR / ".env")
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG", default=False)  # Прямое преобразование к bool
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
+ACCESS_TOKEN_LIFETIME = datetime.timedelta(minutes=env("ACCESS_TOKEN_LIFETIME", default=15))
+REFRESH_TOKEN_LIFETIME = datetime.timedelta(minutes=env("REFRESH_TOKEN_LIFETIME", default=7 * 24 * 60))
 
 # Application definition
 
