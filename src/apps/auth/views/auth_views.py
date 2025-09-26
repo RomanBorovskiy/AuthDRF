@@ -8,14 +8,6 @@ from apps.auth.serializers import UserLoginSerializer, UserRegisterSerializer, R
 from apps.auth.services.auth_service import AuthService
 
 
-class DummyView(APIView):
-    def get(self, request):
-        return Response(status=200)
-
-    def post(self, request):
-        return Response(status=200)
-
-
 class LoginView(APIView):
     def post(self, request):
         # Валидация входных данных
