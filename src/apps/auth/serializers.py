@@ -1,5 +1,6 @@
 from collections import defaultdict
 
+from django.http import QueryDict
 from rest_framework import serializers
 
 from apps.auth.services.auth_service import AuthService
@@ -85,6 +86,7 @@ class UserSerializer(serializers.ModelSerializer):
     sessions = SessionSerializer(many=True, read_only=True, required=False)
     roles = RolesSerializer(many=True, required=False)
     password = serializers.CharField(write_only=True)
+    is_active = serializers.BooleanField(required=False, default=True)
 
     class Meta:
         model = User
@@ -92,6 +94,7 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "created_at", "sessions", "roles"]
 
     def create(self, validated_data):
+        validated_data.pop("is_active")
         user = AuthService.register_user(**validated_data)
         return user
 
@@ -108,9 +111,29 @@ class RolePermissionSerializer(serializers.Serializer):
     permissions = serializers.DictField(child=serializers.ListField(child=serializers.CharField()), required=False)
 
     def to_internal_value(self, data):
-        # Преобразуем входные данные в формат для сериализации
-        data = {"permissions": data}
-        return super().to_internal_value(data)
+        result = {}
+
+        if isinstance(data, QueryDict):
+            # Обрабатываем QueryDict
+            for key in data.keys():
+                if key != 'permissions' and not key.startswith('_'):
+                    # Получаем все значения для этого ключа
+                    values = data.getlist(key)
+                    # Фильтруем пустые значения
+                    filtered_values = [v for v in values if v]
+                    if filtered_values:
+                        result[key] = filtered_values
+        elif isinstance(data, dict):
+            # Обрабатываем обычный dict
+            for key, value in data.items():
+                if key != 'permissions' and not key.startswith('_'):
+                    if isinstance(value, list):
+                        result[key] = value
+                    else:
+                        result[key] = [value] if value else []
+
+        result = {"permissions": result}
+        return super().to_internal_value(result)
 
     @staticmethod
     def get_permissions(role: Role):
@@ -120,6 +143,15 @@ class RolePermissionSerializer(serializers.Serializer):
             permissions_dict[perm.resource].append(perm.action)
 
         return dict(permissions_dict)
+
+    def validate(self, attrs):
+        """Финальная валидация"""
+        permissions = attrs.get('permissions', {})
+
+        # Дополнительные проверки если нужно
+        if not permissions:
+            raise serializers.ValidationError("Permissions cannot be empty")
+        return attrs
 
     def create(self, validated_data):
         role = self.context["role"]
