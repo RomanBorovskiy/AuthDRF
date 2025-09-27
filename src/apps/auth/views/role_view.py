@@ -19,7 +19,8 @@ class RoleViewSet(viewsets.ModelViewSet):
     serializer_class = RolesSerializer
 
     def perform_update(self, serializer):
-        if serializer.validated_data.get("is_system"):
+        instance = serializer.instance
+        if instance.is_system:
             raise ValidationError({"error": "Системные роли нельзя редактировать"}, code="system_role_protected")
         super().perform_update(serializer)
 
