@@ -195,3 +195,8 @@ class OrdersTestCase(APITestCase):
         self.assertEqual(Orders.objects.get(id=order_id).data, 'new_data_root')
         self.assertEqual(user, Orders.objects.get(id=order_id).owner)  # Проверяем владельца
         self.assertEqual(order_owner_id, str(user.id))  # Проверяем ID владельца в ответе
+
+    def test_nobody_cant_read_orders(self):
+        """Не авторизованный пользователь не может просматривать заказы"""
+        response = self.client.get('/api/orders/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
